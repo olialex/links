@@ -1,0 +1,48 @@
+:root {
+  /* 60% Neutral Obsidian Canvas (sobrescrito dinámicamente por bio.config.js) */
+  --bg-canvas: #07080d;
+
+  /* 30% Structural Surfaces */
+  --surface-card: #10131d;
+  --surface-card-hover: #161a28;
+  --surface-icon: #181c2b;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  /* Typography & Contrast */
+  --text-primary: #f4f6fb;
+  --text-secondary: #a2acc2;
+  --text-muted: #7c869f;
+
+  /* 10% Accent & Google AI Prismatic Gradients */
+  --grad-google-ai: linear-gradient(
+    130deg,
+    #4285f4 0%,
+    #9b72cb 32%,
+    #d96570 64%,
+    #fbbc04 84%,
+    #34a853 100%
+  );
+  --grad-blue-cyan: linear-gradient(130deg, #4285f4 0%, #38bdf8 55%, #818cf8 100%);
+  --grad-violet-rose: linear-gradient(130deg, #9b72cb 0%, #d96570 60%, #f472b6 100%);
+  --grad-emerald-cyan: linear-gradient(130deg, #34a853 0%, #2dd4bf 55%, #4285f4 100%);
+  --grad-amber-coral: linear-gradient(130deg, #fbbc04 0%, #f97316 52%, #d96570 100%);
+
+  --tint-google-ai: rgba(114, 150, 248, 0.14);
+  --tint-blue-cyan: rgba(66, 133, 244, 0.14);
+  --tint-violet-rose: rgba(217, 101, 112, 0.14);
+  --tint-emerald-cyan: rgba(52, 168, 83, 0.13);
+  --tint-amber-coral: rgba(251, 188, 4, 0.13);
+
+  /* Fonts */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radii & Motion (sin filtros blur) */
+  --radius-card: 1.375rem;
+  --radius-pill: 9999px;
+  --radius-icon-box: 0.875rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 160ms;
+}

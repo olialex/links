@@ -1,0 +1,19 @@
+---
+import type { BentoItem } from '../../lib/bio-schema';
+
+interface Props {
+  item: BentoItem;
+}
+
+const { item } = Astro.props;
+---
+
+<div
+  class="bento-separator"
+  data-accent={item.accent}
+  data-type="separator"
+  id={item.id}
+>
+  <h2 class="bento-separator-title">{item.title}</h2>
+  <span class="bento-separator-line" aria-hidden="true"></span>
+</div>

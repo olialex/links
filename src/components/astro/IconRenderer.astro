@@ -1,0 +1,34 @@
+---
+import { Image } from 'astro:assets';
+import { resolveImageAsset } from '../../lib/assets';
+import { getBuiltinSvg } from '../../lib/svg-icons';
+import { sanitizeSvgMarkup, type BentoItem } from '../../lib/bio-schema';
+
+interface Props {
+  item: BentoItem;
+}
+
+const { item } = Astro.props;
+
+const resolvedImage = item.iconKind === 'image' ? resolveImageAsset(item.imageAsset) : null;
+const customSvg = item.iconKind === 'svg' && item.svgMarkup ? sanitizeSvgMarkup(item.svgMarkup) : '';
+const svgHtml = customSvg || getBuiltinSvg(item.svgKey);
+---
+
+{
+  item.iconKind === 'image' && resolvedImage ? (
+    <Image
+      src={resolvedImage}
+      alt=""
+      width={96}
+      height={96}
+      format="webp"
+      quality={86}
+      loading="lazy"
+      decoding="async"
+      class="icon-img-asset"
+    />
+  ) : (
+    <span class="icon-svg-wrap" set:html={svgHtml} />
+  )
+}

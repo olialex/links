@@ -1,0 +1,113 @@
+---
+import { getImage } from 'astro:assets';
+import type { BentoItem } from '../../lib/bio-schema';
+import { resolveImageAsset } from '../../lib/assets';
+import { extractYouTubeId } from '../../lib/youtube';
+import BentoPill from './BentoPill.astro';
+import BentoCard from './BentoCard.astro';
+import BentoSeparator from './BentoSeparator.astro';
+import BentoPhotoSlider, { type OptimizedSlide } from '../svelte/BentoPhotoSlider.svelte';
+import BentoYouTubePlayer from '../svelte/BentoYouTubePlayer.svelte';
+
+interface Props {
+  items: BentoItem[];
+}
+
+const { items } = Astro.props;
+
+const resolvedSliders = new Map<string, OptimizedSlide[]>();
+const resolvedYouTubePosters = new Map<
+  string,
+  { src: string; width: number; height: number }
+>();
+
+for (const item of items) {
+  if (item.type === 'slider' && Array.isArray(item.slides)) {
+    const slides: OptimizedSlide[] = [];
+    for (const slide of item.slides) {
+      const meta = resolveImageAsset(slide.imageAsset);
+      if (meta) {
+        const opt = await getImage({
+          src: meta,
+          width: 900,
+          format: 'webp',
+          quality: 84,
+        });
+        slides.push({
+          id: slide.id,
+          src: opt.src,
+          width: opt.attributes.width ?? meta.width,
+          height: opt.attributes.height ?? meta.height,
+          alt: slide.alt,
+          caption: slide.caption,
+        });
+      }
+    }
+    resolvedSliders.set(item.id, slides);
+  }
+
+  if (item.type === 'youtube' && item.backgroundImageAsset) {
+    const posterMeta = resolveImageAsset(item.backgroundImageAsset);
+    if (posterMeta) {
+      const opt = await getImage({
+        src: posterMeta,
+        width: 1200,
+        format: 'webp',
+        quality: 84,
+      });
+      resolvedYouTubePosters.set(item.id, {
+        src: opt.src,
+        width: opt.attributes.width ?? posterMeta.width,
+        height: opt.attributes.height ?? posterMeta.height,
+      });
+    }
+  }
+}
+---
+
+<section class="bento-section" aria-label="Enlaces y proyectos">
+  <div class="bento-grid" data-testid="bento-grid">
+    {
+      items.map((item) => {
+        if (item.type === 'separator') return <BentoSeparator item={item} />;
+        if (item.type === 'card') return <BentoCard item={item} />;
+        if (item.type === 'youtube') {
+          const videoId = extractYouTubeId(item.youtubeUrl || '');
+          if (!videoId) return null;
+          const poster = resolvedYouTubePosters.get(item.id);
+          return (
+            <BentoYouTubePlayer
+              client:load
+              title={item.title}
+              videoId={videoId}
+              colSpan={item.colSpan}
+              rowSpan={item.rowSpan || 1}
+              accent={item.accent}
+              meta={item.meta}
+              posterSrc={poster?.src}
+              posterWidth={poster?.width}
+              posterHeight={poster?.height}
+            />
+          );
+        }
+        if (item.type === 'slider') {
+          const slides = resolvedSliders.get(item.id) ?? [];
+          return (
+            <BentoPhotoSlider
+              client:load
+              title={item.title}
+              aspectRatio={item.aspectRatio === '1:1' ? '1:1' : '3:4'}
+              colSpan={item.colSpan}
+              rowSpan={item.rowSpan || 1}
+              accent={item.accent}
+              buttonLabel={item.buttonLabel || 'Ver más'}
+              buttonHref={item.buttonHref || item.href}
+              slides={slides}
+            />
+          );
+        }
+        return <BentoPill item={item} />;
+      })
+    }
+  </div>
+</section>

@@ -1,0 +1,119 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { resolveImageAsset } from '../../lib/assets';
+import { getBuiltinSvg } from '../../lib/svg-icons';
+import { MAX_HERO_BG_SLIDES, sanitizeSvgMarkup, type HeroConfig } from '../../lib/bio-schema';
+import HeroBackgroundSlider, { type OptimizedHeroBgSlide } from '../svelte/HeroBackgroundSlider.svelte';
+
+interface Props {
+  hero: HeroConfig;
+}
+
+const { hero } = Astro.props;
+const avatarImage = resolveImageAsset(hero.avatarAsset);
+
+const bgSlides: OptimizedHeroBgSlide[] = [];
+for (const bg of (hero.backgroundSlides || []).slice(0, MAX_HERO_BG_SLIDES)) {
+  const meta = resolveImageAsset(bg.imageAsset);
+  if (meta) {
+    const opt = await getImage({
+      src: meta,
+      width: 1200,
+      format: 'webp',
+      quality: 82,
+    });
+    bgSlides.push({
+      id: bg.id,
+      src: opt.src,
+      width: opt.attributes.width ?? meta.width,
+      height: opt.attributes.height ?? meta.height,
+      alt: bg.alt,
+    });
+  }
+}
+---
+
+<div class="hero-desktop-sticky">
+  <aside class="hero-column" aria-label="Perfil principal">
+    <HeroBackgroundSlider client:load slides={bgSlides} />
+
+    <div class="hero-card">
+      <div class="hero-identity">
+        <div class="hero-avatar-frame">
+          <div class="hero-avatar-inner">
+            {
+              avatarImage ? (
+                <Image
+                  src={avatarImage}
+                  alt={hero.avatarAlt || hero.name}
+                  width={224}
+                  height={224}
+                  format="webp"
+                  quality={88}
+                  loading="eager"
+                  decoding="sync"
+                  class="hero-avatar-img"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  style="width:100%;height:100%;display:grid;place-items:center;font-weight:700;font-size:1.5rem;"
+                >
+                  {hero.name.slice(0, 2).toUpperCase()}
+                </div>
+              )
+            }
+          </div>
+        </div>
+
+        <div class="hero-heading-group">
+          <h1 class="hero-name">{hero.name}</h1>
+          <p class="hero-handle">{hero.handle}</p>
+        </div>
+      </div>
+
+      <p class="hero-meta-line">
+        <span class="hero-role">{hero.role}</span>
+        {hero.location && <span class="hero-location">{hero.location}</span>}
+      </p>
+
+      {
+        hero.availability?.enabled && (
+          <div class="hero-availability" data-tone={hero.availability.tone} data-testid="hero-availability">
+            <span class="hero-availability-dot" aria-hidden="true"></span>
+            <span>{hero.availability.text}</span>
+          </div>
+        )
+      }
+
+      <p class="hero-bio">{hero.bio}</p>
+    </div>
+  </aside>
+
+  {
+    hero.socials.length > 0 && (
+      <nav class="hero-socials-bar" aria-label="Redes sociales">
+        {hero.socials.map((social) => {
+          const isExternal =
+            social.href.startsWith('http://') || social.href.startsWith('https://');
+          const customSvg = social.svgMarkup ? sanitizeSvgMarkup(social.svgMarkup) : '';
+          const svgHtml = customSvg || getBuiltinSvg(social.svgKey);
+
+          return (
+            <a
+              href={social.href}
+              class="hero-social-btn"
+              data-accent={social.accent}
+              aria-label={social.label}
+              title={social.label}
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noopener noreferrer' : undefined}
+            >
+              <span class="icon-svg-wrap" set:html={svgHtml} aria-hidden="true" />
+            </a>
+          );
+        })}
+      </nav>
+    )
+  }
+</div>

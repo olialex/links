@@ -1,0 +1,42 @@
+---
+import type { BentoItem } from '../../lib/bio-schema';
+import IconRenderer from './IconRenderer.astro';
+
+interface Props {
+  item: BentoItem;
+}
+
+const { item } = Astro.props;
+const isExternal = item.href.startsWith('http://') || item.href.startsWith('https://');
+---
+
+<a
+  href={item.href}
+  class="bento-tile bento-pill"
+  data-span={item.colSpan}
+  data-row-span={item.rowSpan || 1}
+  data-accent={item.accent}
+  data-type="pill"
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+>
+  <span class="bento-pill-main">
+    <span class="bento-pill-icon" aria-hidden="true">
+      <IconRenderer item={item} />
+    </span>
+    <span class="bento-pill-title">{item.title}</span>
+  </span>
+
+  <svg
+    class="bento-arrow"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M9 18l6-6-6-6" />
+  </svg>
+</a>

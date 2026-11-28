@@ -1,0 +1,6 @@
+{
+  "name": "Bento Link Studio",
+  "description": "Dark-mode bento Link in Bio built with Astro, Svelte, and vanilla CSS, with a local Node customization panel, WebP optimization, Cloudflare Pages deployment, and GitHub CLI multi-account sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

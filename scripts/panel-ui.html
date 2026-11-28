@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Local · Link in Bio</title>
+    <style>
+      :root {
+        --bg: #07080d;
+        --surface: #10131d;
+        --surface-2: #161a28;
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #f4f6fb;
+        --muted: #9aa3b8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 1.75rem 1.25rem 4rem;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.1rem;
+        border-bottom: 1px solid var(--border);
+      }
+      h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+      .sub { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted); }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+      button {
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        min-height: 40px;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        cursor: pointer;
+      }
+      button.primary { background: #f4f6fb; color: #07080d; border-color: transparent; }
+      button.danger { color: #ff9aa2; border-color: rgba(217, 101, 112, 0.35); }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+        gap: 1.5rem;
+        align-items: start;
+      }
+      @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+      .panel-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 1.1rem;
+        padding: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.95rem;
+      }
+      .panel-box h2 { margin: 0; font-size: 1.05rem; }
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.7rem;
+      }
+      .field-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.7rem;
+      }
+      @media (max-width: 600px) {
+        .field-grid, .field-grid-3 { grid-template-columns: 1fr; }
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.28rem;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      input, textarea, select {
+        width: 100%;
+        padding: 0.5rem 0.7rem;
+        border-radius: 0.6rem;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.85rem;
+      }
+      input[type="color"] { padding: 0.2rem; height: 38px; }
+      textarea { resize: vertical; min-height: 64px; }
+      .item-card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 0.9rem;
+        padding: 0.95rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+      }
+      .sub-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      .item-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .item-controls { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+      .item-controls button { min-height: 32px; padding: 0.2rem 0.6rem; font-size: 0.76rem; }
+      .status-banner {
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        font-size: 0.85rem;
+        margin-bottom: 1.15rem;
+        display: none;
+      }
+      .status-banner.visible { display: block; }
+      .status-banner.ok { border-color: rgba(52, 168, 83, 0.5); color: #9be7ad; }
+      .status-banner.err { border-color: rgba(217, 101, 112, 0.55); color: #ffb3ba; }
+      .git-box { font-size: 0.84rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.55rem; }
+      .git-row { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+      .mono { font-family: ui-monospace, monospace; color: var(--text); }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Panel Local · Link in Bio</h1>
+          <p class="sub">Edita todo el contenido y variables de <span class="mono">src/data/bio.config.js</span>, optimiza imágenes a WebP y publica.</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="btn-add-pill">+ Píldora</button>
+          <button type="button" id="btn-add-card">+ Card (2 cols)</button>
+          <button type="button" id="btn-add-slider">+ Slider (2 cols)</button>
+          <button type="button" id="btn-add-youtube">+ YouTube</button>
+          <button type="button" id="btn-add-separator">+ Separador (H2)</button>
+          <button type="button" id="btn-save" class="primary">Guardar cambios</button>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+      <div class="grid">
+        <div style="display:flex;flex-direction:column;gap:1.35rem;">
+          <section class="panel-box" aria-label="Sitio y variables de tema">
+            <h2>Sitio, Footer y Variables CSS</h2>
+            <div class="field-grid">
+              <label>Título SEO de la página
+                <input type="text" id="site-title" />
+              </label>
+              <label>Idioma (lang)
+                <input type="text" id="site-lang" />
+              </label>
+            </div>
+            <label>Meta descripción
+              <textarea id="site-description"></textarea>
+            </label>
+            <div class="field-grid">
+              <label>URL pública (para Open Graph)
+                <input type="text" id="site-url" placeholder="https://tudominio.pages.dev" />
+              </label>
+              <label>Token Cloudflare Web Analytics
+                <input type="text" id="site-cf-token" placeholder="Token del beacon de Cloudflare" />
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>Footer izquierda
+                <input type="text" id="footer-left" />
+              </label>
+              <label>Footer derecha
+                <input type="text" id="footer-right" />
+              </label>
+            </div>
+            <div class="field-grid-3">
+              <label>Fondo (--bg-canvas)
+                <input type="color" id="theme-bg" />
+              </label>
+              <label>Tarjeta (--surface-card)
+                <input type="color" id="theme-surface" />
+              </label>
+              <label>Texto (--text-primary)
+                <input type="color" id="theme-text" />
+              </label>
+            </div>
+          </section>
+
+          <section class="panel-box" aria-label="Configuración del Hero">
+            <h2>Hero Centrado y Fondo Slider (máx. 3)</h2>
+            <div class="field-grid">
+              <label>Nombre
+                <input type="text" id="hero-name" />
+              </label>
+              <label>Handle
+                <input type="text" id="hero-handle" />
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>Rol / Especialidad
+                <input type="text" id="hero-role" />
+              </label>
+              <label>Ubicación
+                <input type="text" id="hero-location" />
+              </label>
+            </div>
+            <label>Biografía
+              <textarea id="hero-bio"></textarea>
+            </label>
+            <div class="field-grid">
+              <label>Alt del Avatar
+                <input type="text" id="hero-avatar-alt" />
+              </label>
+              <label>Subir nuevo avatar (WebP + Open Graph)
+                <input type="file" id="hero-avatar-upload" accept="image/*" />
+              </label>
+            </div>
+
+            <div class="sub-card">
+              <div class="item-header">
+                <strong style="font-size:0.86rem;">Estado de disponibilidad</strong>
+                <label style="flex-direction:row;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--text);">
+                  <input type="checkbox" id="hero-avail-enabled" style="width:auto;" />
+                  Mostrar en Hero
+                </label>
+              </div>
+              <div class="field-grid">
+                <label>Indicador
+                  <select id="hero-avail-tone">
+                    <option value="available">Disponible (verde)</option>
+                    <option value="busy">Ocupado / Limitado (ámbar)</option>
+                    <option value="offline">No disponible (gris)</option>
+                    <option value="custom">En proyecto (azul)</option>
+                  </select>
+                </label>
+                <label>Texto del estado
+                  <input type="text" id="hero-avail-text" placeholder="Disponible para proyectos · Q4" />
+                </label>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <div class="item-header">
+                <strong id="hero-bg-heading" style="font-size:0.86rem;">Fotos de fondo del Hero (0/3 · WebP)</strong>
+                <button type="button" id="btn-add-hero-bg" style="min-height:30px;padding:0.2rem 0.65rem;font-size:0.76rem;">+ Foto fondo</button>
+              </div>
+              <div id="hero-bg-list" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+            </div>
+          </section>
+
+          <section class="panel-box" aria-label="Botones circulares de redes sociales">
+            <div class="item-header">
+              <h2>Redes Sociales Circulares (Sticky en móvil)</h2>
+              <button type="button" id="btn-add-social" style="min-height:34px;padding:0.25rem 0.8rem;font-size:0.78rem;">+ Red social</button>
+            </div>
+            <div id="socials-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+          </section>
+
+          <section class="panel-box" aria-label="Sincronización Git y GitHub CLI">
+            <div class="item-header">
+              <h2>Git & GitHub CLI</h2>
+              <button type="button" id="btn-refresh-git" style="min-height:34px;padding:0.25rem 0.75rem;font-size:0.78rem;">Validar remoto</button>
+            </div>
+            <div id="git-info" class="git-box">Cargando estado de Git y cuentas de GitHub CLI...</div>
+            <label>Cuenta GitHub CLI para el commit/push
+              <select id="git-account-select"></select>
+            </label>
+            <label>Mensaje de commit
+              <input type="text" id="git-commit-msg" value="chore(bio): actualizar enlaces desde panel local" />
+            </label>
+            <div class="actions">
+              <button type="button" id="btn-git-pull" class="hidden">Sincronizar remoto (pull --rebase)</button>
+              <button type="button" id="btn-git-push" class="primary">Commit y Push</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel-box" aria-label="Bloques del Grid Bento">
+          <h2>Bloques Bento (Columnas, Filas, Cards y Sliders)</h2>
+          <div id="items-list" style="display:flex;flex-direction:column;gap:0.95rem;"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      let state = {
+        config: null,
+        icons: [],
+        cards: [],
+        sliderAssets: [],
+        heroBgAssets: [],
+        maxHeroBgSlides: 3,
+        svgKeys: [],
+        accentThemes: [],
+      };
+
+      const banner = document.getElementById('status-banner');
+      function showBanner(msg, kind = 'ok') {
+        banner.textContent = msg;
+        banner.className = `status-banner visible ${kind}`;
+      }
+
+      async function loadInitial() {
+        const res = await fetch('/api/config');
+        state = await res.json();
+        renderGlobalAndHero();
+        renderHeroBgSlides();
+        renderSocials();
+        renderItems();
+        await loadGitStatus();
+      }
+
+      function renderGlobalAndHero() {
+        const c = state.config;
+        document.getElementById('site-title').value = c.site.title;
+        document.getElementById('site-lang').value = c.site.lang || 'es';
+        document.getElementById('site-description').value = c.site.description;
+        document.getElementById('site-url').value = c.site.url || '';
+        document.getElementById('site-cf-token').value = c.site.cloudflareBeaconToken || '';
+        document.getElementById('footer-left').value = c.footer?.leftText || '';
+        document.getElementById('footer-right').value = c.footer?.rightText || '';
+        document.getElementById('theme-bg').value = c.theme?.bgCanvas || '#07080d';
+        document.getElementById('theme-surface').value = c.theme?.surfaceCard || '#10131d';
+        document.getElementById('theme-text').value = c.theme?.textPrimary || '#f4f6fb';
+
+        const h = c.hero;
+        document.getElementById('hero-name').value = h.name;
+        document.getElementById('hero-handle').value = h.handle;
+        document.getElementById('hero-role').value = h.role;
+        document.getElementById('hero-location').value = h.location || '';
+        document.getElementById('hero-bio').value = h.bio;
+        document.getElementById('hero-avatar-alt').value = h.avatarAlt || '';
+        document.getElementById('hero-avail-enabled').checked = Boolean(h.availability?.enabled);
+        document.getElementById('hero-avail-tone').value = h.availability?.tone || 'available';
+        document.getElementById('hero-avail-text').value = h.availability?.text || '';
+      }
+
+      function syncGlobalAndHero() {
+        const c = state.config;
+        c.site.title = document.getElementById('site-title').value;
+        c.site.lang = document.getElementById('site-lang').value;
+        c.site.description = document.getElementById('site-description').value;
+        c.site.url = document.getElementById('site-url').value;
+        c.site.cloudflareBeaconToken = document.getElementById('site-cf-token').value;
+        c.footer = {
+          leftText: document.getElementById('footer-left').value,
+          rightText: document.getElementById('footer-right').value,
+        };
+        c.theme = {
+          ...c.theme,
+          bgCanvas: document.getElementById('theme-bg').value,
+          surfaceCard: document.getElementById('theme-surface').value,
+          textPrimary: document.getElementById('theme-text').value,
+        };
+
+        const h = c.hero;
+        h.name = document.getElementById('hero-name').value;
+        h.handle = document.getElementById('hero-handle').value;
+        h.role = document.getElementById('hero-role').value;
+        h.location = document.getElementById('hero-location').value;
+        h.bio = document.getElementById('hero-bio').value;
+        h.avatarAlt = document.getElementById('hero-avatar-alt').value;
+        h.availability = {
+          enabled: document.getElementById('hero-avail-enabled').checked,
+          tone: document.getElementById('hero-avail-tone').value,
+          text: document.getElementById('hero-avail-text').value,
+        };
+      }
+
+      function renderHeroBgSlides() {
+        const list = document.getElementById('hero-bg-list');
+        const heading = document.getElementById('hero-bg-heading');
+        const addBtn = document.getElementById('btn-add-hero-bg');
+        const slides = state.config.hero.backgroundSlides || [];
+        const max = state.maxHeroBgSlides || 3;
+
+        heading.textContent = `Fotos de fondo del Hero (${slides.length}/${max} · WebP)`;
+        addBtn.disabled = slides.length >= max;
+        list.innerHTML = '';
+
+        slides.forEach((bg, idx) => {
+          const el = document.createElement('div');
+          el.className = 'item-card';
+          const opts = state.heroBgAssets
+            .map((f) => `<option value="${f}" ${bg.imageAsset === f ? 'selected' : ''}>${f}</option>`)
+            .join('');
+
+          el.innerHTML = `
+            <div class="item-header">
+              <span style="font-size:0.8rem;">Fondo #${idx + 1}</span>
+              <div class="item-controls">
+                <button type="button" data-act="up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" data-act="down" ${idx === slides.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="danger" data-act="del">Quitar</button>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label>Imagen WebP
+                <select data-bgf="imageAsset">${opts}</select>
+              </label>
+              <label>Subir foto desde dispositivo (WebP)
+                <input type="file" accept="image/*" data-upload-hero-bg />
+              </label>
+            </div>
+            <label>Texto alternativo semántico (alt)
+              <input type="text" data-bgf="alt" value="${escapeAttr(bg.alt || '')}" />
+            </label>
+          `;
+
+          el.querySelectorAll('[data-bgf]').forEach((inputEl) => {
+            const ev = inputEl.tagName === 'SELECT' ? 'change' : 'input';
+            inputEl.addEventListener(ev, (e) => {
+              bg[e.target.getAttribute('data-bgf')] = e.target.value;
+            });
+          });
+
+          el.querySelector('[data-upload-hero-bg]').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const dataBase64 = await readFileAsDataUrl(file);
+            const res = await fetch('/api/optimize-icon', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ fileName: file.name, dataBase64, target: 'hero-bg' }),
+            });
+            const data = await res.json();
+            if (data.ok) {
+              state.heroBgAssets = data.heroBgAssets;
+              bg.imageAsset = data.fileName;
+              showBanner(`Fondo del Hero optimizado a WebP: ${data.fileName}`);
+              renderHeroBgSlides();
+            }
+          });
+
+          el.querySelector('[data-act="up"]').addEventListener('click', () => {
+            [slides[idx - 1], slides[idx]] = [slides[idx], slides[idx - 1]];
+            renderHeroBgSlides();
+          });
+          el.querySelector('[data-act="down"]').addEventListener('click', () => {
+            [slides[idx + 1], slides[idx]] = [slides[idx], slides[idx + 1]];
+            renderHeroBgSlides();
+          });
+          el.querySelector('[data-act="del"]').addEventListener('click', () => {
+            slides.splice(idx, 1);
+            renderHeroBgSlides();
+          });
+
+          list.appendChild(el);
+        });
+      }
+
+      document.getElementById('btn-add-hero-bg').addEventListener('click', () => {
+        state.config.hero.backgroundSlides = state.config.hero.backgroundSlides || [];
+        if (state.config.hero.backgroundSlides.length >= (state.maxHeroBgSlides || 3)) return;
+        state.config.hero.backgroundSlides.push({
+          id: `hero-bg-${Date.now().toString().slice(-4)}`,
+          imageAsset: state.heroBgAssets[0] || 'hero-bg-1.webp',
+          alt: 'Imagen de fondo del perfil',
+        });
+        renderHeroBgSlides();
+      });
+
+      function renderSocials() {
+        const list = document.getElementById('socials-list');
+        list.innerHTML = '';
+
+        state.config.hero.socials.forEach((soc, idx) => {
+          const box = document.createElement('div');
+          box.className = 'item-card';
+
+          const svgOpts = state.svgKeys
+            .map((k) => `<option value="${k}" ${soc.svgKey === k ? 'selected' : ''}>${k}</option>`)
+            .join('');
+          const accOpts = state.accentThemes
+            .map((a) => `<option value="${a}" ${soc.accent === a ? 'selected' : ''}>${a}</option>`)
+            .join('');
+
+          box.innerHTML = `
+            <div class="item-header">
+              <strong>Red #${idx + 1} · ${escapeHtml(soc.label || 'Red')}</strong>
+              <div class="item-controls">
+                <button type="button" data-act="up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" data-act="down" ${idx === state.config.hero.socials.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="danger" data-act="del">Eliminar</button>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label>Nombre (aria-label)
+                <input type="text" data-sf="label" value="${escapeAttr(soc.label)}" />
+              </label>
+              <label>Borde circular
+                <select data-sf="accent">${accOpts}</select>
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>URL
+                <input type="text" data-sf="href" value="${escapeAttr(soc.href)}" />
+              </label>
+              <label>Marca SVG integrada
+                <select data-sf="svgKey">${svgOpts}</select>
+              </label>
+            </div>
+            <label>SVG personalizado (opcional)
+              <textarea data-sf="svgMarkup" placeholder="<svg viewBox=&quot;0 0 24 24&quot;>...</svg>">${escapeHtml(soc.svgMarkup || '')}</textarea>
+            </label>
+          `;
+
+          box.querySelectorAll('[data-sf]').forEach((el) => {
+            const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+            el.addEventListener(eventName, (e) => {
+              const f = e.target.getAttribute('data-sf');
+              soc[f] = e.target.value;
+            });
+          });
+
+          box.querySelector('[data-act="up"]').addEventListener('click', () => {
+            const arr = state.config.hero.socials;
+            [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+            renderSocials();
+          });
+          box.querySelector('[data-act="down"]').addEventListener('click', () => {
+            const arr = state.config.hero.socials;
+            [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+            renderSocials();
+          });
+          box.querySelector('[data-act="del"]').addEventListener('click', () => {
+            state.config.hero.socials.splice(idx, 1);
+            renderSocials();
+          });
+
+          list.appendChild(box);
+        });
+      }
+
+      function renderItems() {
+        const list = document.getElementById('items-list');
+        list.innerHTML = '';
+
+        state.config.items.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const svgOptions = state.svgKeys
+            .map((k) => `<option value="${k}" ${item.svgKey === k ? 'selected' : ''}>${k}</option>`)
+            .join('');
+          const iconOptions = state.icons
+            .map((f) => `<option value="${f}" ${item.imageAsset === f ? 'selected' : ''}>${f}</option>`)
+            .join('');
+          const cardBgOptions = state.cards
+            .map((f) => `<option value="${f}" ${item.backgroundImageAsset === f ? 'selected' : ''}>${f}</option>`)
+            .join('');
+          const accentOptions = state.accentThemes
+            .map((a) => `<option value="${a}" ${item.accent === a ? 'selected' : ''}>${a}</option>`)
+            .join('');
+
+          const isCard = item.type === 'card';
+          const isPill = item.type === 'pill';
+          const isSlider = item.type === 'slider';
+          const isSeparator = item.type === 'separator';
+          const isYouTube = item.type === 'youtube';
+
+          card.innerHTML = `
+            <div class="item-header">
+              <strong>#${idx + 1} · ${escapeHtml(item.title || 'Bloque')}</strong>
+              <div class="item-controls">
+                <button type="button" data-action="up" ${idx === 0 ? 'disabled' : ''}>Subir</button>
+                <button type="button" data-action="down" ${idx === state.config.items.length - 1 ? 'disabled' : ''}>Bajar</button>
+                <button type="button" class="danger" data-action="delete">Eliminar</button>
+              </div>
+            </div>
+
+            <div class="field-grid-3">
+              <label>Tipo
+                <select data-field="type">
+                  <option value="pill" ${isPill ? 'selected' : ''}>Píldora</option>
+                  <option value="card" ${isCard ? 'selected' : ''}>Card (con fondo)</option>
+                  <option value="slider" ${isSlider ? 'selected' : ''}>Slider de fotos</option>
+                  <option value="youtube" ${isYouTube ? 'selected' : ''}>Video YouTube</option>
+                  <option value="separator" ${isSeparator ? 'selected' : ''}>Separador (H2)</option>
+                </select>
+              </label>
+              <label class="${isSeparator ? 'hidden' : ''}">Columnas
+                <select data-field="colSpan">
+                  <option value="1" ${item.colSpan === 1 ? 'selected' : ''}>1 col</option>
+                  <option value="2" ${item.colSpan === 2 ? 'selected' : ''}>2 cols</option>
+                  <option value="3" ${item.colSpan === 3 ? 'selected' : ''}>3 cols (desktop)</option>
+                  <option value="4" ${item.colSpan === 4 ? 'selected' : ''}>4 cols (desktop)</option>
+                </select>
+              </label>
+              <label class="${isSeparator ? 'hidden' : ''}">Filas
+                <select data-field="rowSpan">
+                  <option value="1" ${(item.rowSpan || 1) === 1 ? 'selected' : ''}>1 fila</option>
+                  <option value="2" ${item.rowSpan === 2 ? 'selected' : ''}>2 filas</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <label>${isSeparator ? 'Título de sección (H2)' : isYouTube ? 'Título del video' : 'Título'}
+                <input type="text" data-field="title" value="${escapeAttr(item.title)}" />
+              </label>
+              <label>${isSeparator ? 'Línea degradada Google AI' : 'Borde Google AI'}
+                <select data-field="accent">${accentOptions}</select>
+              </label>
+            </div>
+
+            <div class="${isSlider || isSeparator || isYouTube ? 'hidden' : ''}">
+              <label>URL destino
+                <input type="text" data-field="href" value="${escapeAttr(item.href || '')}" />
+              </label>
+            </div>
+
+            <div class="${isYouTube ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="field-grid">
+                <label>URL o ID de YouTube
+                  <input type="text" data-field="youtubeUrl" value="${escapeAttr(item.youtubeUrl || '')}" placeholder="https://www.youtube.com/watch?v=..." />
+                </label>
+                <label>Etiqueta superior (opcional)
+                  <input type="text" data-field="meta" value="${escapeAttr(item.meta || '')}" placeholder="YouTube · Charla técnica" />
+                </label>
+              </div>
+              <div class="field-grid">
+                <label>Portada WebP opcional (vacío = miniatura YouTube)
+                  <select data-field="backgroundImageAsset">
+                    <option value="">Miniatura automática de YouTube</option>
+                    ${state.cards.map((f) => `<option value="${f}" ${item.backgroundImageAsset === f ? 'selected' : ''}>${f}</option>`).join('')}
+                  </select>
+                </label>
+                <label>Subir portada personalizada (WebP)
+                  <input type="file" accept="image/*" data-upload-yt-poster />
+                </label>
+              </div>
+            </div>
+
+            <div class="${isCard ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="field-grid">
+                <label>Etiqueta superior (opcional)
+                  <input type="text" data-field="meta" value="${escapeAttr(item.meta || '')}" />
+                </label>
+                <label>Imagen de fondo (WebP)
+                  <select data-field="backgroundImageAsset">${cardBgOptions}</select>
+                </label>
+              </div>
+              <label>Subir nueva imagen de fondo (WebP automático)
+                <input type="file" accept="image/*" data-upload-bg />
+              </label>
+              <label>Descripción de la Card
+                <textarea data-field="description">${escapeHtml(item.description || '')}</textarea>
+              </label>
+            </div>
+
+            <div class="${isSlider ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="field-grid-3">
+                <label>Proporción Slider
+                  <select data-field="aspectRatio">
+                    <option value="3:4" ${item.aspectRatio !== '1:1' ? 'selected' : ''}>3:4</option>
+                    <option value="1:1" ${item.aspectRatio === '1:1' ? 'selected' : ''}>1:1</option>
+                  </select>
+                </label>
+                <label>Texto del botón
+                  <input type="text" data-field="buttonLabel" value="${escapeAttr(item.buttonLabel || 'Ver galería')}" />
+                </label>
+                <label>URL del botón
+                  <input type="text" data-field="buttonHref" value="${escapeAttr(item.buttonHref || item.href || '')}" />
+                </label>
+              </div>
+              <div class="sub-card">
+                <div class="item-header">
+                  <strong style="font-size:0.84rem;">Fotos del Slider (${(item.slides || []).length})</strong>
+                  <button type="button" data-add-slide style="min-height:30px;padding:0.2rem 0.65rem;font-size:0.76rem;">+ Añadir foto</button>
+                </div>
+                <div data-slides-container style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+              </div>
+            </div>
+
+            <div class="${isSlider || isSeparator || isYouTube ? 'hidden' : ''}" style="display:flex;flex-direction:column;gap:0.7rem;">
+              <div class="field-grid">
+                <label>Tipo de icono
+                  <select data-field="iconKind">
+                    <option value="svg" ${item.iconKind === 'svg' ? 'selected' : ''}>SVG</option>
+                    <option value="image" ${item.iconKind === 'image' ? 'selected' : ''}>Imagen WebP</option>
+                  </select>
+                </label>
+
+                <label class="${item.iconKind === 'svg' ? '' : 'hidden'}">Icono SVG integrado
+                  <select data-field="svgKey">${svgOptions}</select>
+                </label>
+
+                <label class="${item.iconKind === 'image' ? '' : 'hidden'}">Icono WebP existente
+                  <select data-field="imageAsset">${iconOptions}</select>
+                </label>
+              </div>
+
+              <label class="${item.iconKind === 'svg' ? '' : 'hidden'}">SVG personalizado (opcional)
+                <textarea data-field="svgMarkup" placeholder="<svg viewBox=&quot;0 0 24 24&quot;>...</svg>">${escapeHtml(item.svgMarkup || '')}</textarea>
+              </label>
+
+              <label class="${item.iconKind === 'image' ? '' : 'hidden'}">Subir icono (convierte a WebP + lazy loading)
+                <input type="file" accept="image/*" data-upload-icon />
+              </label>
+            </div>
+          `;
+
+          if (isSlider) {
+            const slidesContainer = card.querySelector('[data-slides-container]');
+            (item.slides || []).forEach((sl, sIdx) => {
+              const sEl = document.createElement('div');
+              sEl.className = 'item-card';
+              const sOpts = state.sliderAssets
+                .map((f) => `<option value="${f}" ${sl.imageAsset === f ? 'selected' : ''}>${f}</option>`)
+                .join('');
+              sEl.innerHTML = `
+                <div class="item-header">
+                  <span style="font-size:0.8rem;">Foto ${sIdx + 1}</span>
+                  <button type="button" class="danger" data-del-slide style="min-height:28px;padding:0.15rem 0.5rem;font-size:0.74rem;">Quitar</button>
+                </div>
+                <div class="field-grid">
+                  <label>Imagen WebP
+                    <select data-slf="imageAsset">${sOpts}</select>
+                  </label>
+                  <label>Subir foto (WebP)
+                    <input type="file" accept="image/*" data-upload-slide />
+                  </label>
+                </div>
+                <div class="field-grid">
+                  <label>Alt accesible
+                    <input type="text" data-slf="alt" value="${escapeAttr(sl.alt || '')}" />
+                  </label>
+                  <label>Pie de foto (caption)
+                    <input type="text" data-slf="caption" value="${escapeAttr(sl.caption || '')}" />
+                  </label>
+                </div>
+              `;
+              sEl.querySelectorAll('[data-slf]').forEach((el) => {
+                const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+                el.addEventListener(ev, (e) => {
+                  sl[e.target.getAttribute('data-slf')] = e.target.value;
+                });
+              });
+              sEl.querySelector('[data-upload-slide]').addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const dataBase64 = await readFileAsDataUrl(file);
+                const res = await fetch('/api/optimize-icon', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ fileName: file.name, dataBase64, target: 'slider' }),
+                });
+                const data = await res.json();
+                if (data.ok) {
+                  state.sliderAssets = data.sliderAssets;
+                  sl.imageAsset = data.fileName;
+                  showBanner(`Foto del slider optimizada a WebP: ${data.fileName}`);
+                  renderItems();
+                }
+              });
+              sEl.querySelector('[data-del-slide]').addEventListener('click', () => {
+                item.slides.splice(sIdx, 1);
+                renderItems();
+              });
+              slidesContainer.appendChild(sEl);
+            });
+
+            card.querySelector('[data-add-slide]').addEventListener('click', () => {
+              item.slides = item.slides || [];
+              item.slides.push({
+                id: `slide-${Date.now().toString().slice(-4)}`,
+                imageAsset: state.sliderAssets[0] || 'studio-arch.webp',
+                alt: 'Fotografía del proyecto',
+                caption: 'Nueva fotografía',
+              });
+              renderItems();
+            });
+          }
+
+          card.querySelectorAll('[data-field]').forEach((el) => {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+              el.addEventListener('input', (e) => {
+                const field = e.target.getAttribute('data-field');
+                item[field] = e.target.value;
+                if (field === 'title') {
+                  const heading = card.querySelector('.item-header strong');
+                  if (heading) heading.textContent = `#${idx + 1} · ${item.title || 'Bloque'}`;
+                }
+              });
+            }
+            el.addEventListener('change', (e) => {
+              const field = e.target.getAttribute('data-field');
+              let val = e.target.value;
+              if (field === 'colSpan' || field === 'rowSpan') val = Number(val);
+              item[field] = val;
+              if (field === 'type') {
+                if (val === 'separator') {
+                  item.colSpan = 4;
+                  item.rowSpan = 1;
+                }
+                if (val === 'youtube') {
+                  item.colSpan = 2;
+                  item.rowSpan = 1;
+                  if (!item.youtubeUrl) item.youtubeUrl = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
+                }
+                if (val === 'card') {
+                  item.colSpan = 2;
+                  if (!item.description) item.description = 'Descripción de la tarjeta.';
+                  if (!item.backgroundImageAsset) item.backgroundImageAsset = state.cards[0] || 'prism-bg.webp';
+                }
+                if (val === 'slider') {
+                  item.colSpan = 2;
+                  item.aspectRatio = item.aspectRatio || '3:4';
+                  item.buttonLabel = item.buttonLabel || 'Ver galería';
+                  item.buttonHref = item.buttonHref || item.href || 'https://instagram.com';
+                  if (!item.slides || item.slides.length === 0) {
+                    item.slides = [{
+                      id: 'slide-1',
+                      imageAsset: state.sliderAssets[0] || 'studio-arch.webp',
+                      alt: 'Fotografía',
+                      caption: 'Foto 01',
+                    }];
+                  }
+                }
+              }
+              if (field === 'iconKind') {
+                if (val === 'image' && !item.imageAsset && state.icons.length > 0) item.imageAsset = state.icons[0];
+                if (val === 'svg' && !item.svgKey) item.svgKey = 'sparkles';
+              }
+              if (el.tagName === 'SELECT') renderItems();
+            });
+          });
+
+          const uploadIcon = card.querySelector('[data-upload-icon]');
+          if (uploadIcon) {
+            uploadIcon.addEventListener('change', async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const dataBase64 = await readFileAsDataUrl(file);
+              const res = await fetch('/api/optimize-icon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fileName: file.name, dataBase64, target: 'icon' }),
+              });
+              const data = await res.json();
+              if (data.ok) {
+                state.icons = data.icons;
+                item.iconKind = 'image';
+                item.imageAsset = data.fileName;
+                showBanner(`Icono WebP optimizado: ${data.fileName}`);
+                renderItems();
+              }
+            });
+          }
+
+          const uploadBg = card.querySelector('[data-upload-bg]');
+          if (uploadBg) {
+            uploadBg.addEventListener('change', async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const dataBase64 = await readFileAsDataUrl(file);
+              const res = await fetch('/api/optimize-icon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fileName: file.name, dataBase64, target: 'card' }),
+              });
+              const data = await res.json();
+              if (data.ok) {
+                state.cards = data.cards;
+                item.backgroundImageAsset = data.fileName;
+                showBanner(`Fondo de card optimizado a WebP: ${data.fileName}`);
+                renderItems();
+              }
+            });
+          }
+
+          const uploadYtPoster = card.querySelector('[data-upload-yt-poster]');
+          if (uploadYtPoster) {
+            uploadYtPoster.addEventListener('change', async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const dataBase64 = await readFileAsDataUrl(file);
+              const res = await fetch('/api/optimize-icon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fileName: file.name, dataBase64, target: 'card' }),
+              });
+              const data = await res.json();
+              if (data.ok) {
+                state.cards = data.cards;
+                item.backgroundImageAsset = data.fileName;
+                showBanner(`Portada de YouTube optimizada a WebP: ${data.fileName}`);
+                renderItems();
+              }
+            });
+          }
+
+          card.querySelector('[data-action="up"]').addEventListener('click', () => {
+            if (idx === 0) return;
+            [state.config.items[idx - 1], state.config.items[idx]] = [state.config.items[idx], state.config.items[idx - 1]];
+            renderItems();
+          });
+          card.querySelector('[data-action="down"]').addEventListener('click', () => {
+            if (idx >= state.config.items.length - 1) return;
+            [state.config.items[idx + 1], state.config.items[idx]] = [state.config.items[idx], state.config.items[idx + 1]];
+            renderItems();
+          });
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            state.config.items.splice(idx, 1);
+            renderItems();
+          });
+
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-add-social').addEventListener('click', () => {
+        state.config.hero.socials.push({
+          id: `social-${Date.now().toString().slice(-4)}`,
+          label: 'Instagram',
+          href: 'https://instagram.com',
+          accent: 'google-ai',
+          svgKey: 'instagram',
+        });
+        renderSocials();
+      });
+
+      document.getElementById('btn-add-pill').addEventListener('click', () => {
+        state.config.items.push({
+          id: `pill-${Date.now().toString().slice(-4)}`,
+          type: 'pill',
+          title: 'Nuevo enlace',
+          href: 'https://example.com',
+          colSpan: 1,
+          rowSpan: 1,
+          accent: 'google-ai',
+          iconKind: 'svg',
+          svgKey: 'sparkles',
+        });
+        renderItems();
+      });
+
+      document.getElementById('btn-add-card').addEventListener('click', () => {
+        state.config.items.push({
+          id: `card-${Date.now().toString().slice(-4)}`,
+          type: 'card',
+          title: 'Nueva Card',
+          description: 'Descripción de la tarjeta con imagen de fondo.',
+          href: 'https://example.com',
+          colSpan: 2,
+          rowSpan: 1,
+          accent: 'google-ai',
+          iconKind: 'svg',
+          svgKey: 'sparkles',
+          backgroundImageAsset: state.cards[0] || 'prism-bg.webp',
+          meta: 'Destacado',
+        });
+        renderItems();
+      });
+
+      document.getElementById('btn-add-slider').addEventListener('click', () => {
+        state.config.items.push({
+          id: `slider-${Date.now().toString().slice(-4)}`,
+          type: 'slider',
+          title: 'Galería',
+          href: 'https://instagram.com',
+          colSpan: 2,
+          rowSpan: 1,
+          accent: 'google-ai',
+          iconKind: 'svg',
+          svgKey: 'sparkles',
+          aspectRatio: '3:4',
+          buttonLabel: 'Explorar fotos',
+          buttonHref: 'https://instagram.com',
+          slides: [
+            {
+              id: 'slide-1',
+              imageAsset: state.sliderAssets[0] || 'studio-arch.webp',
+              alt: 'Fotografía destacada',
+              caption: 'Serie 01',
+            },
+          ],
+        });
+        renderItems();
+      });
+
+      document.getElementById('btn-add-youtube').addEventListener('click', () => {
+        state.config.items.push({
+          id: `youtube-${Date.now().toString().slice(-4)}`,
+          type: 'youtube',
+          title: 'Nuevo video de YouTube',
+          href: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          youtubeUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+          colSpan: 2,
+          rowSpan: 1,
+          accent: 'amber-coral',
+          iconKind: 'svg',
+          meta: 'YouTube',
+        });
+        renderItems();
+      });
+
+      document.getElementById('btn-add-separator').addEventListener('click', () => {
+        state.config.items.push({
+          id: `seccion-${Date.now().toString().slice(-4)}`,
+          type: 'separator',
+          title: 'Nueva sección',
+          href: '#',
+          colSpan: 4,
+          rowSpan: 1,
+          accent: 'google-ai',
+          iconKind: 'svg',
+        });
+        renderItems();
+      });
+
+      document.getElementById('btn-save').addEventListener('click', async () => {
+        syncGlobalAndHero();
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ config: state.config }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          state.config = data.config;
+          showBanner('Guardado correctamente en src/data/bio.config.js');
+          loadGitStatus();
+        } else {
+          showBanner((data.errors || [data.message]).join(' | '), 'err');
+        }
+      });
+
+      document.getElementById('hero-avatar-upload').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const dataBase64 = await readFileAsDataUrl(file);
+        const res = await fetch('/api/optimize-icon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: file.name, dataBase64, target: 'avatar' }),
+        });
+        const data = await res.json();
+        if (data.ok) {
+          state.config.hero.avatarAsset = data.fileName;
+          showBanner(`Avatar optimizado a WebP (${data.sizeBytes} bytes). Pulsa Guardar cambios.`);
+        }
+      });
+
+      async function loadGitStatus() {
+        const infoEl = document.getElementById('git-info');
+        const selectEl = document.getElementById('git-account-select');
+        const pullBtn = document.getElementById('btn-git-pull');
+        const pushBtn = document.getElementById('btn-git-push');
+
+        const res = await fetch('/api/git/status');
+        const git = await res.json();
+
+        if (!git.isGitRepo) {
+          infoEl.textContent = 'Sin repositorio Git inicializado todavía en esta carpeta.';
+          selectEl.innerHTML = '<option value="">Sin cuentas detectadas</option>';
+          pushBtn.disabled = true;
+          return;
+        }
+
+        const repoLabel = git.remoteRepo ? `${git.remoteRepo.owner}/${git.remoteRepo.repo}` : (git.remoteUrl || 'sin remoto');
+        infoEl.innerHTML = `
+          <div class="git-row">
+            <span>Rama: <strong class="mono">${escapeHtml(git.branch)}</strong></span>
+            <span>Remoto: <strong class="mono">${escapeHtml(repoLabel)}</strong></span>
+          </div>
+          <div>Estado remoto: <strong style="color:${git.sync.canPushSafely ? '#9be7ad' : '#ffb3ba'}">${escapeHtml(git.sync.summary)}</strong></div>
+          ${git.fetchError ? `<div style="color:#ffb3ba;">Aviso fetch: ${escapeHtml(git.fetchError)}</div>` : ''}
+        `;
+
+        selectEl.innerHTML = '';
+        if (git.ghAccounts.length === 0) {
+          selectEl.innerHTML = '<option value="">GitHub CLI (gh) sin sesión activa</option>';
+        } else {
+          git.ghAccounts.forEach((acc) => {
+            const opt = document.createElement('option');
+            opt.value = acc.username;
+            const isMatched = git.accountMatch.matchedAccount?.username === acc.username;
+            opt.textContent = `${acc.username}${isMatched ? ' (Coincide con el repositorio)' : ''}${acc.active ? ' · activa' : ''}`;
+            opt.selected = isMatched;
+            selectEl.appendChild(opt);
+          });
+        }
+
+        pullBtn.classList.toggle('hidden', !git.sync.needsPull);
+        pushBtn.disabled = !git.sync.canPushSafely;
+      }
+
+      document.getElementById('btn-refresh-git').addEventListener('click', loadGitStatus);
+      document.getElementById('btn-git-pull').addEventListener('click', async () => {
+        const res = await fetch('/api/git/pull', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const data = await res.json();
+        showBanner(data.message, data.ok ? 'ok' : 'err');
+        loadGitStatus();
+      });
+      document.getElementById('btn-git-push').addEventListener('click', async () => {
+        const commitMessage = document.getElementById('git-commit-msg').value;
+        const selectedGhUser = document.getElementById('git-account-select').value;
+        const res = await fetch('/api/git/push', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ commitMessage, selectedGhUser }),
+        });
+        const data = await res.json();
+        showBanner(data.message, data.ok ? 'ok' : 'err');
+        loadGitStatus();
+      });
+
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      }
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, '&#39;');
+      }
+
+      loadInitial();
+    </script>
+  </body>
+</html>

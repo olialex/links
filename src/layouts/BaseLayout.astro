@@ -1,0 +1,145 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { isValidBeaconToken, type ThemeVariables } from '../lib/bio-schema';
+
+interface OgImageData {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+interface PersonSchemaData {
+  name: string;
+  handle: string;
+  bio: string;
+  role: string;
+  location: string;
+  socials: string[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: string;
+  siteUrl?: string;
+  cloudflareBeaconToken?: string;
+  theme?: ThemeVariables;
+  ogImage?: OgImageData;
+  person?: PersonSchemaData;
+}
+
+const {
+  title,
+  description,
+  lang = 'es',
+  siteUrl,
+  cloudflareBeaconToken,
+  theme,
+  ogImage,
+  person,
+} = Astro.props;
+
+const themeStyle = theme
+  ? `--bg-canvas:${theme.bgCanvas};--surface-card:${theme.surfaceCard};--surface-icon:${theme.surfaceIcon};--text-primary:${theme.textPrimary};--text-secondary:${theme.textSecondary};`
+  : undefined;
+
+const rawBase =
+  siteUrl ||
+  Astro.site?.origin ||
+  process.env.CF_PAGES_URL ||
+  process.env.APP_URL ||
+  (import.meta.env.DEV ? Astro.url.origin : '');
+
+const baseOrigin = rawBase && /^https?:\/\//i.test(rawBase) ? rawBase.replace(/\/+$/, '') : '';
+const canonicalUrl = baseOrigin ? new URL(Astro.url.pathname, baseOrigin).href : undefined;
+const resolvedOgImage = ogImage?.src
+  ? baseOrigin
+    ? new URL(ogImage.src, baseOrigin).href
+    : ogImage.src
+  : undefined;
+
+const cleanToken = (
+  cloudflareBeaconToken ||
+  process.env.PUBLIC_CF_BEACON_TOKEN ||
+  ''
+).trim();
+const validBeaconToken = cleanToken && isValidBeaconToken(cleanToken) ? cleanToken : '';
+
+const jsonLd = person
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      mainEntity: {
+        '@type': 'Person',
+        name: person.name,
+        alternateName: person.handle,
+        description: person.bio,
+        jobTitle: person.role,
+        ...(resolvedOgImage ? { image: resolvedOgImage } : {}),
+        ...(person.location
+          ? {
+              homeLocation: {
+                '@type': 'Place',
+                name: person.location,
+              },
+            }
+          : {}),
+        sameAs: person.socials,
+      },
+    }
+  : undefined;
+---
+
+<!doctype html>
+<html lang={lang} style={themeStyle}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={person?.name || title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+    {resolvedOgImage && ogImage && <meta property="og:image:alt" content={ogImage.alt} />}
+    {resolvedOgImage && ogImage && <meta property="og:image:width" content={String(ogImage.width)} />}
+    {resolvedOgImage && ogImage && <meta property="og:image:height" content={String(ogImage.height)} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+    {resolvedOgImage && ogImage && <meta name="twitter:image:alt" content={ogImage.alt} />}
+
+    <meta name="theme-color" content={theme?.bgCanvas || '#07080d'} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    {
+      jsonLd && (
+        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      )
+    }
+  </head>
+  <body>
+    <slot />
+    {
+      validBeaconToken && (
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: validBeaconToken })}
+        />
+      )
+    }
+  </body>
+</html>

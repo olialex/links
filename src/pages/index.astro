@@ -1,0 +1,59 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/astro/HeroSection.astro';
+import BentoGrid from '../components/astro/BentoGrid.astro';
+import { bioConfig } from '../data/bio.config.js';
+import { resolveImageAsset } from '../lib/assets';
+
+const avatarMeta = resolveImageAsset(bioConfig.hero.avatarAsset);
+const ogAvatar = avatarMeta
+  ? await getImage({
+      src: avatarMeta,
+      width: 1200,
+      height: 1200,
+      format: 'jpg',
+      quality: 88,
+    })
+  : undefined;
+---
+
+<BaseLayout
+  title={bioConfig.site.title}
+  description={bioConfig.site.description}
+  lang={bioConfig.site.lang}
+  siteUrl={bioConfig.site.url}
+  cloudflareBeaconToken={bioConfig.site.cloudflareBeaconToken}
+  theme={bioConfig.theme}
+  ogImage={
+    ogAvatar
+      ? {
+          src: ogAvatar.src,
+          width: ogAvatar.attributes.width ?? 1200,
+          height: ogAvatar.attributes.height ?? 1200,
+          alt: bioConfig.hero.avatarAlt || bioConfig.hero.name,
+        }
+      : undefined
+  }
+  person={{
+    name: bioConfig.hero.name,
+    handle: bioConfig.hero.handle,
+    bio: bioConfig.hero.bio,
+    role: bioConfig.hero.role,
+    location: bioConfig.hero.location,
+    socials: bioConfig.hero.socials.map((s) => s.href),
+  }}
+>
+  <main class="bio-shell">
+    <HeroSection hero={bioConfig.hero} />
+
+    <div class="bento-wrapper">
+      <BentoGrid items={bioConfig.items} />
+
+      <footer class="bio-footer">
+        <span>{bioConfig.footer.leftText}</span>
+        <span>{bioConfig.footer.rightText}</span>
+      </footer>
+    </div>
+  </main>
+</BaseLayout>

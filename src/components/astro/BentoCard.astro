@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import { resolveImageAsset } from '../../lib/assets';
+import type { BentoItem } from '../../lib/bio-schema';
+import IconRenderer from './IconRenderer.astro';
+
+interface Props {
+  item: BentoItem;
+}
+
+const { item } = Astro.props;
+const isExternal = item.href.startsWith('http://') || item.href.startsWith('https://');
+const bgImage = resolveImageAsset(item.backgroundImageAsset);
+---
+
+<a
+  href={item.href}
+  class="bento-tile bento-card"
+  data-span={item.colSpan}
+  data-row-span={item.rowSpan || 1}
+  data-accent={item.accent}
+  data-type="card"
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+>
+  {
+    bgImage && (
+      <Image
+        src={bgImage}
+        alt=""
+        width={item.colSpan >= 2 ? 1000 : 700}
+        height={item.rowSpan === 2 ? 900 : 560}
+        format="webp"
+        quality={82}
+        loading="lazy"
+        decoding="async"
+        class="bento-card-bg"
+      />
+    )
+  }
+  <div class="bento-card-scrim" aria-hidden="true"></div>
+
+  <div class="bento-card-top">
+    <span class="bento-card-icon" aria-hidden="true">
+      <IconRenderer item={item} />
+    </span>
+
+    <svg
+      class="bento-arrow"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 17L17 7" />
+      <path d="M7 7h10v10" />
+    </svg>
+  </div>
+
+  <div class="bento-card-body">
+    {item.meta && <span class="bento-card-meta">{item.meta}</span>}
+    <h3 class="bento-card-title">{item.title}</h3>
+    {item.description && <p class="bento-card-desc">{item.description}</p>}
+  </div>
+</a>
