@@ -8,10 +8,11 @@ export const bioConfig = {
   "site": {
     "title": "Oliver Campos - Dibujante en sus ratos libres",
     "description": "Enlaces, proyectos, galería visual y redes de Oliver Campos, dibujos, ilustraciones y webcomics.",
-    "lang": "es"
+    "lang": "es",
+    "url": "https://oliveracart.pages.dev"
   },
   "theme": {
-    "bgCanvas": "rgb(7, 8, 13)",
+    "bgCanvas": "#07080d",
     "surfaceCard": "#10131d",
     "surfaceIcon": "#181c2b",
     "textPrimary": "#f4f6fb",
